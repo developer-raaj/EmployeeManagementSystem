@@ -1,6 +1,7 @@
 package com.employee.serviceimpl;
 
 import com.employee.entity.Employee;
+import com.employee.exception.EmployeeNotFoundException;
 import com.employee.repository.EmployeeRepository;
 import com.employee.service.EmployeeService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,7 +27,7 @@ public class EmployeeServiceImpl implements EmployeeService {
     public Employee updateEmployee(Long id, Employee newEmployee) {
 
         Employee existingEmployee = employeeRepository.findById(id)
-                .orElseThrow(() -> new NullPointerException("Enter valid ID"));
+                .orElseThrow(() -> new EmployeeNotFoundException("Employee Not Found With ID: "+ id));
 
         existingEmployee.setName(newEmployee.getName());
         existingEmployee.setEmail(newEmployee.getEmail());
@@ -43,15 +44,16 @@ public class EmployeeServiceImpl implements EmployeeService {
 
     @Override
     public String deleteEmployee(Long id) {
+        Employee emp = employeeRepository.findById(id)
+                .orElseThrow(() -> new EmployeeNotFoundException("Employee Not Found With Id: "+ id));
         employeeRepository.deleteById(id);
-        String msg = "Employee deleted successfully with Id: "+id;
-        return msg;
+        return "Employee deleted successfully with Id: "+id;
     }
 
     @Override
     public Employee getEmployeeById(Long id) {
         Employee getEmp = employeeRepository.findById(id)
-                .orElseThrow(() -> new NullPointerException("Enter valid Id"));
+                .orElseThrow(() -> new EmployeeNotFoundException("Employee Not Found With Id: "+ id));
         return getEmp;
     }
 
